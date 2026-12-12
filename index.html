@@ -1,0 +1,357 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#fff8f5" id="theme-meta" />
+  <title>A Little Story — Prashant × Lavanya</title>
+
+  <!-- Google Fonts: Cormorant Garamond & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            cream: '#fff8f5',
+            paper: '#fffdfb',
+            blush: '#ffedf2',
+            pinksoft: '#f4a3b9',
+            rose: '#bd5678',
+            rosedeep: '#9e3f5f',
+            plum: '#573744',
+            muted: '#876875',
+            line: '#f2d2dc',
+            gold: '#c79b61',
+            night: '#1b141c',
+            nightcard: '#271e29',
+            nightblush: '#312534',
+            nightline: '#4d3648',
+          },
+          boxShadow: {
+            paper: '0 20px 55px -12px rgba(124, 59, 80, 0.12)',
+            paperdark: '0 20px 55px -12px rgba(0, 0, 0, 0.45)',
+            polaroid: '0 14px 32px -6px rgba(117, 64, 82, 0.16)',
+          },
+          animation: {
+            'heartbeat': 'heartbeat 1.8s ease-in-out infinite',
+            'float-slow': 'floatSlow 6s ease-in-out infinite',
+          },
+          keyframes: {
+            heartbeat: {
+              '0%, 100%': { transform: 'scale(1)' },
+              '25%': { transform: 'scale(1.13)' },
+              '40%': { transform: 'scale(1.04)' },
+              '60%': { transform: 'scale(1.15)' },
+            },
+            floatSlow: {
+              '0%, 100%': { transform: 'translateY(0px) rotate(0deg)' },
+              '50%': { transform: 'translateY(-10px) rotate(3deg)' },
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom ambient aesthetics & transitions */
+    :root {
+      --bg-color: #fff8f5;
+      --text-color: #573744;
+    }
+    html.dark {
+      --bg-color: #1b141c;
+      --text-color: #fff0f4;
+    }
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      transition: background-color 0.4s ease, color 0.4s ease;
+      overflow-x: hidden;
+    }
+
+    /* Subtle paper grain overlay */
+    .paper-grain {
+      background-image: radial-gradient(rgba(189, 86, 120, 0.04) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+
+    /* Scroll reveal animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Polaroid tilts */
+    .tilt-1 { transform: rotate(-2deg); }
+    .tilt-2 { transform: rotate(1.6deg); }
+    .tilt-3 { transform: rotate(-1.2deg); }
+    .tilt-4 { transform: rotate(2.1deg); }
+    .polaroid-card {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    }
+    .polaroid-card:hover {
+      transform: translateY(-8px) rotate(0deg) scale(1.02) !important;
+      z-index: 15;
+    }
+
+    /* Floating hearts particle animation */
+    .heart-particle {
+      position: fixed;
+      bottom: -30px;
+      pointer-events: none;
+      z-index: 70;
+      animation: riseUp var(--dur, 4.5s) cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    }
+    @keyframes riseUp {
+      0% {
+        transform: translateY(0) translateX(0) rotate(0deg) scale(0.7);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.92;
+      }
+      85% {
+        opacity: 0.85;
+      }
+      100% {
+        transform: translateY(-108vh) translateX(var(--drift, 20px)) rotate(var(--rot, 35deg)) scale(1.15);
+        opacity: 0;
+      }
+    }
+
+    /* Wax-sealed envelope transition */
+    .envelope-flap {
+      transform-origin: top center;
+      transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .envelope-open .envelope-flap {
+      transform: rotateX(180deg);
+    }
+    .letter-sheet {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transform: translateY(16px);
+      transition: max-height 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s ease, transform 0.7s ease, margin 0.5s ease;
+    }
+    .letter-sheet.revealed {
+      max-height: 2400px;
+      opacity: 1;
+      transform: translateY(0);
+      margin-top: 2rem;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #e8b4c4; border-radius: 999px; }
+    html.dark ::-webkit-scrollbar-thumb { background: #5a3b4f; }
+  </style>
+</head>
+<body class="font-serif antialiased selection:bg-pinksoft/40 selection:text-rose">
+
+  <!-- Ambient Background Canvas for Soft Floating Petals -->
+  <canvas id="ambient-canvas" class="fixed inset-0 pointer-events-none z-0 opacity-65"></canvas>
+
+  <!-- Toast Notification Banner (No alert() used) -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-plum text-cream dark:bg-paper dark:text-plum font-sans text-xs tracking-wide shadow-xl opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2">
+    <span class="text-pinksoft">♡</span>
+    <span id="toast-msg">Saved to our keepsake</span>
+  </div>
+
+  <!-- Sticky Glassmorphic Navigation -->
+  <nav class="sticky top-0 z-30 bg-cream/85 dark:bg-night/85 backdrop-blur-md border-b border-line dark:border-nightline px-4 sm:px-8 lg:px-14 py-3.5 flex items-center justify-between transition-colors">
+    <a href="#top" class="font-serif italic text-rose dark:text-pinksoft text-xl sm:text-2xl tracking-tight flex items-center gap-1.5">
+      <span>a little story</span>
+      <span class="text-base not-italic">♡</span>
+    </a>
+
+    <div class="hidden md:flex items-center gap-6 font-sans text-xs tracking-wider uppercase text-plum/80 dark:text-pink-100/80">
+      <a href="#story" class="hover:text-rose dark:hover:text-pinksoft transition-colors">Our Story</a>
+      <a href="#anniversary" class="hover:text-rose dark:hover:text-pinksoft transition-colors">13 Nov</a>
+      <a href="#gallery" class="hover:text-rose dark:hover:text-pinksoft transition-colors">Scrapbook</a>
+      <a href="#reasons" class="hover:text-rose dark:hover:text-pinksoft transition-colors">20 Reasons</a>
+      <a href="#letter" class="hover:text-rose dark:hover:text-pinksoft transition-colors">Letter</a>
+      <a href="#memories" class="hover:text-rose dark:hover:text-pinksoft transition-colors">Memory Jar</a>
+    </div>
+
+    <div class="flex items-center gap-2.5">
+      <button onclick="burstHearts(12)" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-line dark:border-nightline bg-paper dark:bg-nightcard text-rose dark:text-pinksoft font-sans text-xs hover:border-rose transition-all active:scale-95" title="Send hearts">
+        <span>Send ♡</span>
+      </button>
+      <button id="theme-btn" onclick="toggleTheme()" aria-label="Toggle dark mode" class="w-10 h-10 rounded-full border border-line dark:border-nightline bg-paper dark:bg-nightcard text-plum dark:text-pink-100 flex items-center justify-center hover:border-rose transition-all shadow-sm">
+        <span id="theme-icon" class="text-base">☾</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- HERO SECTION -->
+  <header id="top" class="relative min-h-[92vh] flex items-center justify-center text-center px-5 py-20 overflow-hidden">
+    <!-- Soft radial aura -->
+    <div class="absolute inset-0 pointer-events-none">
+      <div class="absolute top-10 left-[8%] w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-pinksoft/25 dark:bg-rose/15 blur-3xl"></div>
+      <div class="absolute bottom-10 right-[8%] w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-gold/20 dark:bg-gold/10 blur-3xl"></div>
+      <span class="hidden sm:block absolute left-6 top-12 text-[180px] text-pinksoft/20 dark:text-pinksoft/10 select-none -rotate-12 animate-float-slow">♡</span>
+      <span class="hidden sm:block absolute right-6 bottom-8 text-[210px] text-pinksoft/20 dark:text-pinksoft/10 select-none rotate-12 animate-float-slow" style="animation-delay: 2s;">♡</span>
+    </div>
+
+    <div class="relative z-10 max-w-3xl mx-auto">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-paper/90 dark:bg-nightcard/90 border border-line dark:border-nightline shadow-sm mb-7">
+        <span class="w-1.5 h-1.5 rounded-full bg-rose animate-pulse"></span>
+        <span class="font-sans text-[10px] sm:text-xs tracking-[0.28em] uppercase text-rose dark:text-pinksoft">A Keepsake Made With Love</span>
+      </div>
+
+      <h1 class="font-serif font-normal text-6xl sm:text-8xl md:text-[108px] leading-[0.92] text-rose dark:text-pinksoft tracking-tight">
+        Prashant
+        <span class="block italic text-4xl sm:text-6xl md:text-[62px] text-plum dark:text-pink-100 mt-3 sm:mt-4">
+          × Lavanya
+        </span>
+      </h1>
+
+      <p class="mt-8 text-lg sm:text-2xl leading-relaxed text-plum/85 dark:text-pink-100/80 max-w-xl mx-auto font-normal">
+        Some people become part of your story so quietly, and then one day you realise they have become one of your favourite chapters.
+      </p>
+
+      <div class="mt-10 flex flex-wrap items-center justify-center gap-4">
+        <button onclick="enterStory()" class="px-8 py-4 rounded-full bg-rose hover:bg-rosedeep text-white font-sans text-sm font-medium tracking-wide shadow-lg shadow-rose/25 hover:-translate-y-0.5 transition-all active:scale-95">
+          Come inside, Baccha ♡
+        </button>
+        <a href="#gallery" class="px-7 py-4 rounded-full bg-paper dark:bg-nightcard border border-line dark:border-nightline text-rose dark:text-pinksoft font-sans text-sm font-medium hover:border-rose transition-all">
+          Open Our Scrapbook
+        </a>
+      </div>
+
+      <div class="mt-14 pt-6 border-t border-line/70 dark:border-nightline/70 inline-block">
+        <p class="font-sans text-[10px] sm:text-[11px] tracking-[0.24em] uppercase text-rose/90 dark:text-pinksoft/85">
+          A Class 5 Meeting · A Class 9 Confession · 13 November 2026
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <!-- OPENING NOTE -->
+  <section id="welcome" class="relative z-10 py-20 sm:py-28 px-4 sm:px-6 bg-blush/70 dark:bg-nightblush/60 border-y border-line/60 dark:border-nightline/60">
+    <div class="max-w-3xl mx-auto reveal">
+      <div class="relative bg-paper dark:bg-nightcard border border-line dark:border-nightline rounded-3xl p-8 sm:p-14 text-center shadow-paper dark:shadow-paperdark paper-grain">
+        <span class="absolute top-4 left-6 text-2xl sm:text-3xl text-pinksoft select-none">✿</span>
+        <span class="absolute bottom-4 right-6 text-2xl sm:text-3xl text-pinksoft select-none">✿</span>
+
+        <p class="font-sans text-[10px] sm:text-xs tracking-[0.26em] uppercase text-rose dark:text-pinksoft">A Note Before You Begin</p>
+        <h2 class="text-3xl sm:text-5xl font-normal mt-3 mb-6 text-plum dark:text-pink-50">For my favourite person</h2>
+
+        <div class="space-y-5 text-lg sm:text-xl leading-relaxed text-plum/85 dark:text-pink-100/85 max-w-xl mx-auto">
+          <p>
+            Hi, <span class="italic text-rose dark:text-pinksoft font-semibold">meri Rasmalai</span>. This little corner of the internet is for you. Every scroll is a page, every picture is a tiny keepsake, and every word is my way of saying: I'm really glad our paths crossed.
+          </p>
+          <p>
+            Take your time. Read it with a smile. And remember that this is not just a website — it's a small piece of my heart, made especially for you.
+          </p>
+        </div>
+
+        <div class="mt-8 italic text-2xl text-rose dark:text-pinksoft">
+          With love, Prashant ♡
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAPTER ONE: TIMELINE -->
+  <section id="story" class="relative z-10 py-24 sm:py-32 px-4 sm:px-6">
+    <div class="max-w-4xl mx-auto">
+      <div class="text-center max-w-2xl mx-auto mb-16 reveal">
+        <p class="font-sans text-[10px] sm:text-xs tracking-[0.28em] uppercase text-rose dark:text-pinksoft">Chapter One · Where It All Began</p>
+        <h2 class="text-4xl sm:text-6xl font-normal mt-3 mb-5 text-plum dark:text-pink-50">From strangers to us</h2>
+        <p class="text-base sm:text-lg leading-relaxed text-muted dark:text-pink-200/75">
+          We didn't know the future. We just had ordinary school days, little conversations, familiar faces, and a story that was slowly finding its way.
+        </p>
+      </div>
+
+      <!-- Vertical Timeline -->
+      <div class="relative max-w-2xl mx-auto pl-10 sm:pl-14 before:content-[''] before:absolute before:left-[15px] sm:before:left-[19px] before:top-3 before:bottom-6 before:w-[1.5px] before:bg-gradient-to-b before:from-pinksoft before:via-rose before:to-gold">
+
+        <!-- Item 1 -->
+        <div class="relative pb-10 reveal">
+          <span class="absolute -left-10 sm:-left-14 top-1.5 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-paper dark:bg-nightcard border-2 border-pinksoft flex items-center justify-center text-rose dark:text-pinksoft text-xs shadow-sm">♡</span>
+          <div class="bg-paper dark:bg-nightcard border border-line dark:border-nightline rounded-2xl p-6 sm:p-8 shadow-paper dark:shadow-paperdark hover:border-pinksoft transition-colors">
+            <span class="font-sans text-[10px] tracking-[0.22em] uppercase text-rose dark:text-pinksoft font-semibold">Class 5 · The First Page</span>
+            <h3 class="text-2xl sm:text-3xl font-normal mt-1.5 mb-3 text-plum dark:text-pink-50">The van ride that started it</h3>
+            <p class="text-base sm:text-lg leading-relaxed text-muted dark:text-pink-200/75">
+              We first met in a van. It might have seemed like an ordinary meeting at the time, but now it's one of the sweetest beginnings I can look back on. Funny how life can place someone in your path without telling you how important they might become.
+            </p>
+          </div>
+        </div>
+
+        <!-- Item 2 -->
+        <div class="relative pb-10 reveal">
+          <span class="absolute -left-10 sm:-left-14 top-1.5 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-paper dark:bg-nightcard border-2 border-pinksoft flex items-center justify-center text-rose dark:text-pinksoft text-xs shadow-sm">♡</span>
+          <div class="bg-paper dark:bg-nightcard border border-line dark:border-nightline rounded-2xl p-6 sm:p-8 shadow-paper dark:shadow-paperdark hover:border-pinksoft transition-colors">
+            <span class="font-sans text-[10px] tracking-[0.22em] uppercase text-rose dark:text-pinksoft font-semibold">After That · Getting Closer</span>
+            <h3 class="text-2xl sm:text-3xl font-normal mt-1.5 mb-3 text-plum dark:text-pink-50">Familiar faces became special</h3>
+            <p class="text-base sm:text-lg leading-relaxed text-muted dark:text-pink-200/75">
+              As time passed, we got closer. The little moments started to matter: seeing you, talking, sharing the same school space, and slowly becoming part of each other's everyday world.
+            </p>
+          </div>
+        </div>
+
+        <!-- Item 3 -->
+        <div class="relative pb-10 reveal">
+          <span class="absolute -left-10 sm:-left-14 top-1.5 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-paper dark:bg-nightcard border-2 border-pinksoft flex items-center justify-center text-rose dark:text-pinksoft text-xs shadow-sm">♡</span>
+          <div class="bg-paper dark:bg-nightcard border border-line dark:border-nightline rounded-2xl p-6 sm:p-8 shadow-paper dark:shadow-paperdark hover:border-pinksoft transition-colors">
+            <span class="font-sans text-[10px] tracking-[0.22em] uppercase text-rose dark:text-pinksoft font-semibold">Class 7 · The Quiet Feelings</span>
+            <h3 class="text-2xl sm:text-3xl font-normal mt-1.5 mb-3 text-plum dark:text-pink-50">A secret I kept in my heart</h3>
+            <p class="text-base sm:text-lg leading-relaxed text-muted dark:text-pink-200/75">
+              By Class 7, I had feelings I didn't quite know how to express. Sometimes the heart knows what it wants long before the words are brave enough to say it.
+            </p>
+          </div>
+        </div>
+
+        <!-- Item 4 -->
+        <div class="relative pb-10 reveal">
+          <span class="absolute -left-10 sm:-left-14 top-1.5 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-paper dark:bg-nightcard border-2 border-pinksoft flex items-center justify-center text-rose dark:text-pinksoft text-xs shadow-sm">♡</span>
+          <div class="bg-paper dark:bg-nightcard border border-line dark:border-nightline rounded-2xl p-6 sm:p-8 shadow-paper dark:shadow-paperdark hover:border-pinksoft transition-colors">
+            <span class="font-sans text-[10px] tracking-[0.22em] uppercase text-rose dark:text-pinksoft font-semibold">Class 8 · Still Finding Courage</span>
+            <h3 class="text-2xl sm:text-3xl font-normal mt-1.5 mb-3 text-plum dark:text-pink-50">Some words took their time</h3>
+            <p class="text-base sm:text-lg leading-relaxed text-muted dark:text-pink-200/75">
+              Class 8 came and went, and I still couldn't tell you everything I felt. I kept going through normal days, carrying a little hope and wondering when I would finally find the right moment.
+            </p>
+          </div>
+        </div>
+
+        <!-- Item 5 -->
+        <div class="relative pb-10 reveal">
+          <span class="absolute -left-10 sm:-left-14 top-1.5 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-paper dark:bg-nightcard border-2 border-rose flex items-center justify-center text-rose dark:text-pinksoft text-xs shadow-sm">✦</span>
+          <div class="bg-paper dark:bg-nightcard border border-line dark:border-nightline rounded-2xl p-6 sm:p-8 shadow-paper dark:shadow-paperdark hover:border-rose transition-colors">
+            <span class="font-sans text-[10px] tracking-[0.22em] uppercase text-rose dark:text-pinksoft font-semibold">Class 9 · The Brave Page</span>
+            <h3 class="text-2xl sm:text-3xl font-normal mt-1.5 mb-3 text-plum dark:text-pink-50">Finally, I confessed</h3>
+            <p class="text-base sm:text-lg leading-relaxed text-muted dark:text-pink-200/75">
+              Then came Class 9. I finally found the courage to tell you how I felt. That moment became a turning point in our story — the beginning of a new chapter for us.
+            </p>
+          </div>
+        </div>
+
+        <!-- Item 6 -->
+        <div class="relative reveal">
+          <span class="absolute -left-10 sm:-left-14 top-1.5 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-rose text-white flex items-center justify-center text-sm shadow-md">♥</span>
+          <div class="bg-gradient-to-br from-paper to-blush/60 dark:from-nightcard dark:to-nightblush border-2 border-pinksoft/80 dark:border-rose/60 rounded-2xl p-6 sm:p-8 shadow-paper dark:shadow-paperdark">
+            <span class="font-sans text-[10px] tracking-[0.22em] uppercase text-rose dark:text-pinksoft font-semibold">13 November 2026 · Our Date</span>
+            <h3 class="text-2xl sm:text-3xl font-normal mt-1.5 mb-3 text-plum dark:text-pink-50">The day we became “we”</h3>
+            <p class="text-base sm:text-lg leading-relaxed text-plum/85 dark:text-pink-100/85">
+              13 November 2026 — a date I want to remember forever. The day o
